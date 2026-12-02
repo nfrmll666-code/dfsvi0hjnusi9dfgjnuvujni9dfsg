@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Кулак Силы — @mavic_opt | Каталог БПЛА и РЭБ</title>
+  <meta name="description" content="Вертикальный Telegram Mini App магазина Кулак Силы (@mavic_opt): DJI Mavic, Matrice, детекторы БПЛА и системы РЭБ." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <script>
+    (function(){try{var tg=window.Telegram&&window.Telegram.WebApp;var d=tg&&tg.colorScheme?tg.colorScheme==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',Boolean(d));document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();
+  </script>
+  <style>
+    :root{--bg:#efede6;--surface:#faf9f5;--surface-2:#f1efe7;--border:#d4d0c2;--text:#171a14;--muted:#5b6154;--accent:#3a4f2b;--accent-text:#f7f6f0;--brass:#9a7422;--ok:#3a6b35;--danger:#b94a3e;--grid:rgba(74,93,59,.06);--aura-a:rgba(74,99,54,.14);--aura-b:rgba(154,116,34,.1)}
+    html.dark{--bg:#0b0e0b;--surface:#131813;--surface-2:#181f17;--border:#263024;--text:#eceee8;--muted:#9da698;--accent:#c8a24a;--accent-text:#11150f;--brass:#c8a24a;--ok:#7fb069;--danger:#e06c60;--grid:rgba(134,161,107,.07);--aura-a:rgba(104,132,74,.14);--aura-b:rgba(200,162,74,.09)}
+    *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);padding-bottom:calc(68px + env(safe-area-inset-bottom));overflow-x:hidden;overscroll-behavior-y:contain;-webkit-font-smoothing:antialiased}
+    h1,h2,h3,.display{font-family:'Plus Jakarta Sans',-apple-system,sans-serif}
+    .mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+    .hidden{display:none!important}
+    .bg-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+    .bg-grid{position:absolute;inset:0;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:40px 40px;animation:gridBreathe 12s ease-in-out infinite}
+    .bg-aura-a{position:absolute;top:-120px;right:-100px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,var(--aura-a) 0%,transparent 70%);animation:driftA 18s ease-in-out infinite;will-change:transform}
+    .bg-aura-b{position:absolute;bottom:-140px;left:-100px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,var(--aura-b) 0%,transparent 70%);animation:driftB 22s ease-in-out infinite;will-change:transform}
+    .bg-radar{position:absolute;top:-150px;right:-110px;width:420px;height:420px;opacity:.22;animation:spinSlow 30s linear infinite;will-change:transform}
+    @keyframes driftA{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-24px,18px,0)}}
+    @keyframes driftB{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(20px,-18px,0)}}
+    @keyframes spinSlow{to{transform:rotate(360deg)}}
+    @keyframes gridBreathe{0%,100%{opacity:.75}50%{opacity:1}}
+    @keyframes hudScan{0%{transform:translate3d(0,-10px,0);opacity:0}15%,85%{opacity:.7}100%{transform:translate3d(0,290px,0);opacity:0}}
+    @keyframes viewIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+    @keyframes slideUp{from{transform:translate3d(0,28px,0);opacity:0}to{transform:translate3d(0,0,0);opacity:1}}
+    @media (prefers-reduced-motion:reduce){.bg-aura-a,.bg-aura-b,.bg-radar,.bg-grid,.hero-scan,.view-anim{animation:none!important}}
+    .view-anim{animation:viewIn .2s cubic-bezier(.16,1,.3,1)}
+    .topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+    .topbar-inner{max-width:1180px;margin:0 auto;height:48px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:9px;border:0;background:none;padding:0;color:var(--text);font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
+    .brand-badge{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:#101510;color:#c8a24a;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;overflow:hidden}
+    .brand-badge img{width:100%;height:100%;object-fit:cover;display:block}
+    .desk-nav{display:none;gap:22px}
+    @media (min-width:768px){.desk-nav{display:flex}}
+    .desk-nav button{background:none;border:0;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;padding:6px 0;border-bottom:2px solid transparent;white-space:nowrap}
+    .desk-nav button.active{color:var(--text);border-bottom-color:var(--accent)}
+    .icon-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:grid;place-items:center;cursor:pointer}
+    .search-bar{border-top:1px solid var(--border);padding:8px 14px;background:var(--surface)}
+    .search-input{width:100%;max-width:1180px;margin:0 auto;display:block;height:40px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:0 12px;font-size:14px;outline:none}
+    .main{max-width:1180px;margin:0 auto;padding:14px}
+    .hero{position:relative;background:#101510;color:#f4f5f0;border:1px solid #2f3b2b;border-radius:14px;margin-bottom:14px;overflow:hidden;display:grid}
+    @media (min-width:900px){.hero{grid-template-columns:1.1fr .9fr}}
+    .hero-scan{position:absolute;left:0;right:0;top:0;height:1px;z-index:4;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(200,162,74,.65),transparent);animation:hudScan 6.5s cubic-bezier(.4,0,.2,1) infinite}
+    .hero-copy{position:relative;z-index:2;padding:20px}
+    .hero-img-wrap{position:relative;min-height:195px;background:#0b0e0b}
+    .hero-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+    .hero-img-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#101510,transparent 55%)}
+    @media (min-width:900px){.hero-img-wrap::after{background:linear-gradient(to right,#101510,transparent 55%)}}
+    .corner{position:absolute;width:12px;height:12px;border-color:rgba(200,162,74,.75);border-style:solid;pointer-events:none;z-index:3}
+    .c-tl{top:10px;left:10px;border-width:2px 0 0 2px}.c-tr{top:10px;right:10px;border-width:2px 2px 0 0}.c-bl{bottom:10px;left:10px;border-width:0 0 2px 2px}.c-br{bottom:10px;right:10px;border-width:0 2px 2px 0}
+    .hero-kicker{font-size:11px;color:#c8a24a;font-weight:600}
+    .hero h1{font-size:22px;line-height:1.18;margin:8px 0;max-width:540px}
+    @media (min-width:640px){.hero h1{font-size:27px}}
+    .hero p{margin:0 0 14px;font-size:13px;line-height:1.5;color:#bcc4b6;max-width:520px}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .btn{height:42px;padding:0 14px;border-radius:8px;border:0;cursor:pointer;background:var(--accent);color:var(--accent-text);font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+    .btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+    .btn-dark-ghost{background:rgba(58,79,43,.35);color:#eceee8;border:1px solid #4d6344}
+    .missions,.tabs,.recent-rail,.gallery-thumbs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+    .missions::-webkit-scrollbar,.tabs::-webkit-scrollbar,.recent-rail::-webkit-scrollbar,.gallery-thumbs::-webkit-scrollbar{display:none}
+    .missions{padding:2px 0 10px}
+    .mission-btn,.tab{height:36px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0}
+    .mission-btn{border:1px solid transparent;background:var(--surface-2);color:var(--muted)}
+    .mission-btn.active{border-color:var(--brass);color:var(--text);background:rgba(200,162,74,.16)}
+    .toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+    @media (min-width:640px){.toolbar{flex-direction:row;align-items:center;justify-content:space-between}}
+    .tab{border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+    .tab.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+    .sort-row{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .sort-select{height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:0 10px;font-size:12px;font-weight:600;outline:none}
+    .recent-wrap{margin-bottom:14px}
+    .recent-card{width:210px;flex-shrink:0;display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px;cursor:pointer;text-align:left;color:var(--text)}
+    .recent-thumb{width:52px;height:42px;border-radius:7px;overflow:hidden;background:var(--surface-2);flex-shrink:0;position:relative}
+    .recent-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media (min-width:768px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+    @media (min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:11px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;content-visibility:auto;contain-intrinsic-size:280px;transition:transform .16s ease,border-color .16s ease}
+    .card:hover{border-color:var(--brass);transform:translate3d(0,-2px,0)}
+    .card-media{position:relative;aspect-ratio:4/3;background:var(--surface-2);overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .card-media .fallback-svg{width:32px;height:32px;color:var(--muted);opacity:.45}
+    .card-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+    .card-tools{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:2}
+    .mini-icon{width:34px;height:34px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;cursor:pointer;display:grid;place-items:center}
+    .mini-icon.active-cmp{background:var(--brass);color:#11150f;border-color:var(--brass)}
+    .mini-icon.active-fav{background:var(--danger);color:#fff;border-color:var(--danger)}
+    .card-body{padding:10px 11px 12px;display:flex;flex-direction:column;flex:1;justify-content:space-between;gap:8px}
+    .meta{font-size:11px;color:var(--muted)}
+    .stock-ok{color:var(--ok);font-weight:600}
+    .title{font-size:13.5px;font-weight:700;line-height:1.3;margin-top:3px;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .spec-line{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:8px;border-top:1px solid var(--border)}
+    .price{font-size:14.5px;font-weight:700}
+    .add-btn{height:38px;min-width:74px;padding:0 10px;border-radius:7px;border:0;background:var(--accent);color:var(--accent-text);font-size:12px;font-weight:700;cursor:pointer}
+    .add-btn.in-cart{background:var(--brass);color:#11150f}
+    .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr)}
+    @media (min-width:768px){.bottom-nav{display:none}}
+    .bottom-nav button{background:none;border:0;color:var(--muted);font-size:10.5px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+    .bottom-nav button.active{color:var(--brass)}
+    .bottom-nav button.active::before{content:"";position:absolute;top:0;width:28px;height:2px;background:var(--brass)}
+    .badge{display:inline-block;min-width:16px;padding:0 4px;border-radius:4px;background:var(--accent);color:var(--accent-text);font-size:10px;margin-left:2px}
+    .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+    .post-grid{display:grid;gap:12px}
+    @media (min-width:768px){.post-grid{grid-template-columns:repeat(2,1fr)}}
+    .post-img-box{position:relative;width:100%;aspect-ratio:16/10;border-radius:8px;margin-bottom:10px;background:var(--surface-2);overflow:hidden;cursor:zoom-in}
+    .post-img-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:12px;min-width:420px}
+    th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+    .modal-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
+    .modal-bg.open{display:flex}
+    @media (min-width:640px){.modal-bg.open{align-items:center;padding:16px}}
+    .sheet{width:100%;max-width:620px;max-height:91dvh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:16px 16px 0 0;overflow:hidden;animation:slideUp .2s cubic-bezier(.16,1,.3,1)}
+    @media (min-width:640px){.sheet{border-radius:16px}}
+    .sheet-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border)}
+    .sheet-body{overflow-y:auto;padding:14px;flex:1}
+    .sheet-foot{padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);display:flex;gap:10px;align-items:center}
+    .gallery-main{position:relative;aspect-ratio:16/10;border-radius:10px;background:var(--surface-2);overflow:hidden;margin-bottom:8px;cursor:zoom-in}
+    .gallery-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .gthumb{width:58px;height:44px;border-radius:7px;overflow:hidden;border:2px solid transparent;background:var(--surface-2);padding:0;cursor:pointer;flex-shrink:0;opacity:.65}
+    .gthumb.active{border-color:var(--brass);opacity:1}
+    .gthumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .variant-btn{width:100%;padding:10px 12px;margin-bottom:8px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:flex;justify-content:space-between;align-items:center;text-align:left;cursor:pointer;font-size:13px}
+    .variant-btn.active{border-color:var(--accent);outline:1px solid var(--accent)}
+    .tier-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0 14px}
+    @media (min-width:480px){.tier-grid{grid-template-columns:repeat(4,1fr)}}
+    .stepper{display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);height:42px}
+    .stepper button{width:38px;height:40px;border:0;background:none;color:var(--text);font-size:16px;cursor:pointer}
+    .stepper span{width:28px;text-align:center;font-weight:700;font-size:13px}
+    .field{width:100%;height:42px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:0 12px;font-size:13.5px;margin-bottom:10px;outline:none}
+    textarea.field{height:68px;padding:10px 12px;resize:vertical}
+    .progress-track{height:6px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+    .progress-fill{height:100%;background:var(--brass);transition:width .25s ease}
+    .toast{position:fixed;left:14px;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:45;background:#131813;color:#f4f5f0;border:1px solid #3a4f2b;border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;animation:slideUp .2s cubic-bezier(.16,1,.3,1)}
+    @media (min-width:768px){.toast{bottom:18px}}
+    .lightbox-bg{position:fixed;inset:0;z-index:80;background:rgba(7,10,7,.96);display:none;flex-direction:column;justify-content:space-between;padding:14px}
+    .lightbox-bg.open{display:flex}
+    .lightbox-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;max-width:820px;width:100%;margin:0 auto}
+    .lightbox-stage img{max-width:100%;max-height:70dvh;object-fit:contain;border-radius:10px;border:1px solid #2f3b2b;background:#0b0e0b}
+  </style>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <svg class="bg-radar" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="35" fill="none" stroke="currentColor" stroke-width="0.6" stroke-dasharray="3 4"/>
+      <circle cx="100" cy="100" r="65" fill="none" stroke="currentColor" stroke-width="0.6"/>
+      <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="0.6" stroke-dasharray="5 5"/>
+      <path d="M100,100 L100,5 A95,95 0 0,1 168,33 Z" fill="rgba(200,162,74,0.22)"/>
+    </svg>
+    <div class="bg-aura-a"></div>
+    <div class="bg-aura-b"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" type="button" onclick="setTab('catalog')">
+        <span class="brand-badge" id="brandAvatar">КС</span>
+        <span>Кулак Силы</span>
+      </button>
+      <nav class="desk-nav" aria-label="Навигация">
+        <button id="dnav-catalog" class="active" onclick="setTab('catalog')">Витрина</button>
+        <button id="dnav-channel" onclick="setTab('channel')">Канал @mavic_opt</button>
+        <button id="dnav-compare" onclick="setTab('compare')">Сравнение <span id="dcmpCnt" class="mono">(0)</span></button>
+        <button id="dnav-cart" onclick="setTab('cart')">Заказ <span id="dcartCnt" class="mono">(0)</span></button>
+      </nav>
+      <button class="icon-btn" type="button" aria-label="Поиск" onclick="toggleSearch()">⌕</button>
+    </div>
+    <div id="searchWrap" class="search-bar hidden">
+      <input id="searchInput" class="search-input" type="search" placeholder="Поиск: Mavic 4 Pro, Matrice 4T, Горн 3.0, РЭБ..." />
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="view-catalog" class="view-anim">
+      <div class="hero">
+        <div class="hero-scan" aria-hidden="true"></div>
+        <span class="corner c-tl"></span><span class="corner c-tr"></span>
+        <span class="corner c-bl"></span><span class="corner c-br"></span>
+        <div class="hero-copy">
+          <div class="hero-kicker mono">Канал @mavic_opt · Москва и отправка по РФ</div>
+          <h1>Квадрокоптеры DJI, детекторы БПЛА и системы РЭБ</h1>
+          <p>Прямые поставки без предоплаты при самовывозе, тушки и полные комплекты, безналичный расчёт по договору.</p>
+          <div class="hero-actions">
+            <button class="btn" type="button" onclick="openFirstFlagship()">Флагман в наличии</button>
+            <button class="btn btn-dark-ghost" type="button" onclick="setTab('channel')">Лента @mavic_opt</button>
+          </div>
+        </div>
+        <div class="hero-img-wrap">
+          <img referrerpolicy="no-referrer" src="https://kulaksily.ru/wp-content/uploads/2026/08/dji-matrice-4t-body-dark-v1.png" alt="DJI Matrice 4T" onerror="imgFallback(this)" />
+        </div>
+      </div>
+
+      <div id="missionTabs" class="missions"></div>
+      <div class="toolbar">
+        <div id="catTabs" class="tabs"></div>
+        <div class="sort-row">
+          <button id="dealsBtn" class="tab" type="button" onclick="toggleDeals()">Из ТГК / акции</button>
+          <select id="sortSelect" class="sort-select" aria-label="Сортировка">
+            <option value="featured">По приоритету</option>
+            <option value="in-stock">Только в наличии</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="recentWrap" class="recent-wrap hidden">
+        <div class="meta" style="font-weight:700;margin-bottom:6px">Недавно смотрели</div>
+        <div id="recentRail" class="recent-rail"></div>
+      </div>
+
+      <div id="productGrid" class="grid"></div>
+      <div id="loadMoreWrap" style="text-align:center;margin-top:14px"></div>
+    </section>
+
+    <section id="view-channel" class="hidden view-anim">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <h2 class="display" style="margin:0 0 4px;font-size:18px">Кулак силы — DJI Mavic</h2>
+            <div class="meta" id="chMeta">@mavic_opt · 352 подписчика · Автосинхронизация ТГК</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn" href="https://t.me/mavic_opt" target="_blank" rel="noopener">Открыть канал</a>
+            <a class="btn btn-ghost" href="https://t.me/keemersenn" target="_blank" rel="noopener">@keemersenn</a>
+            <a class="btn btn-ghost" href="https://t.me/droneopt" target="_blank" rel="noopener">Чат @droneopt</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="title" style="margin-top:0;font-size:15px">Проверка подлинности контакта</div>
+        <div class="meta" style="margin:4px 0 10px">Вставьте @username или ссылку перед оплатой, чтобы убедиться, что не общаетесь с клоном.</div>
+        <input id="verifyInput" class="field" style="margin-bottom:8px" placeholder="Например: @keemersenn или @nikita_mavic3" />
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          <button class="tab" style="height:30px;font-size:11px" type="button" onclick="quickVerify('@keemersenn')">@keemersenn</button>
+          <button class="tab" style="height:30px;font-size:11px" type="button" onclick="quickVerify('@mavic_opt')">@mavic_opt</button>
+          <button class="tab" style="height:30px;font-size:11px" type="button" onclick="quickVerify('kulaksily.ru')">kulaksily.ru</button>
+          <button class="tab" style="height:30px;font-size:11px" type="button" onclick="quickVerify('@nikita_mavic3')">@nikita_mavic3</button>
+        </div>
+        <div id="verifyOut" style="font-size:12.5px"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 class="display" style="margin:0;font-size:16px">Сводка @mavic_opt</h3>
+        <div style="display:flex;gap:6px">
+          <button id="pfAll" class="tab active" type="button" onclick="setPostFilter('all')">Все</button>
+          <button id="pfMedia" class="tab" type="button" onclick="setPostFilter('media')">С фото</button>
+        </div>
+      </div>
+      <div id="postsGrid" class="post-grid"></div>
+    </section>
+
+    <section id="view-compare" class="hidden view-anim">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <h2 class="display" style="margin:0;font-size:16px">Сравнение ТТХ (до 3 моделей)</h2>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-ghost" style="height:34px;font-size:12px" type="button" onclick="copyComparison()">Копировать</button>
+            <button class="btn btn-ghost" style="height:34px;font-size:12px;color:var(--danger)" type="button" onclick="clearCompare()">Очистить</button>
+          </div>
+        </div>
+        <div id="compareBody" class="table-wrap"></div>
+      </div>
+      <div class="panel">
+        <h2 class="display" style="margin:0 0 10px;font-size:16px">Избранное</h2>
+        <div id="favBody"></div>
+      </div>
+    </section>
+
+    <section id="view-cart" class="hidden view-anim"></section>
+  </main>
+
+  <div id="cartToast" class="toast hidden">
+    <span id="cartToastTxt"></span>
+    <button type="button" onclick="hideToast();setTab('cart')" style="background:none;border:0;color:#c8a24a;font-weight:700;cursor:pointer;white-space:nowrap">В заказ →</button>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Мобильная навигация">
+    <button id="mnav-catalog" class="active" onclick="setTab('catalog')"><span>Витрина</span></button>
+    <button id="mnav-channel" onclick="setTab('channel')"><span>Канал</span></button>
+    <button id="mnav-compare" onclick="setTab('compare')"><span>Сравнить <b id="mcmpBadge" class="badge hidden">0</b></span></button>
+    <button id="mnav-cart" onclick="setTab('cart')"><span>Заказ <b id="mcartBadge" class="badge hidden">0</b></span></button>
+  </nav>
+
+  <div id="sheetBg" class="modal-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheetContent"></div></div>
+
+  <div id="lightboxBg" class="lightbox-bg" onclick="if(event.target===this)closeLightbox()">
+    <div style="display:flex;justify-content:space-between;align-items:center;max-width:820px;width:100%;margin:0 auto">
+      <div><div id="lbTitle" style="color:#f4f5f0;font-weight:700;font-size:14px"></div><div id="lbCounter" class="mono" style="color:#c8a24a;font-size:12px"></div></div>
+      <button class="icon-btn" type="button" onclick="closeLightbox()" style="background:#131813;color:#f4f5f0;border-color:#2f3b2b">✕</button>
+    </div>
+    <div class="lightbox-stage">
+      <button id="lbPrev" class="icon-btn" type="button" onclick="stepLightbox(-1)" style="position:absolute;left:4px;z-index:5;background:rgba(19,24,19,.9);color:#fff;border-color:#2f3b2b">‹</button>
+      <img id="lbImg" referrerpolicy="no-referrer" alt="" onerror="imgFallback(this)" />
+      <button id="lbNext" class="icon-btn" type="button" onclick="stepLightbox(1)" style="position:absolute;right:4px;z-index:5;background:rgba(19,24,19,.9);color:#fff;border-color:#2f3b2b">›</button>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+
+  <script>
+    var SHARED_ORIGIN = 'https://ais-pre-7tvscca6k2cbn62pnz7dbb-537591416711.us-east5.run.app';
+    var EMBED_SEED = {
+      av: "https://cdn4.telesco.pe/file/A-My0vmfIfmgkCuyJ9NWwMvrMjLUV8HnHR6SNr97aGLq9X875XN7uV6XdCPhOpLDm4mJPX0eiEWemRz5ObuOKtFvPWb46QGKIaBaqLPQak7IpXw2XQExHmsqEye6xCY-C9nlMsZ8fmTq4pdDBExBYYz3E6kQVxGxw1mY04WB8-GBMu9nKx9jNZNobiIfB3maOzgxq7iuAqe6L0VhGs7-SKlVSBY_uyQ0UwcgN3XLrBWvC8yL8_3JYI8lBebFPhfInapU9A0UR5Jhmysf6zkaoMa8uzX3e6hkNIDwP7wQletcJz7yyIiecnwaqwN84XrTTVXL7hl0annfQt38Iqwqyg.jpg",
+      subs: "352",
+      products: [
+        {id:209,n:"DJI Mavic 3 Standard",c:"DJI Mavic",cs:"dji-mavic",p:160000,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/09/ks-seo-dji-mavic-3-standard-body-dark-v1-lossless.webp"],sp:[["Полёт","до 46 мин"],["Оптика","Hasselblad"]],sd:"Складной двухкамерный квадрокоптер с камерой Hasselblad 4/3 CMOS 20 Мп и телекамерой.",cf:1},
+        {id:33,n:"DJI Mavic 4 Pro",c:"DJI Mavic",cs:"dji-mavic",p:165000,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/08/dji-mavic-4-pro-dark-v2.webp"],sp:[["Полёт","до 51 мин"],["Оптика","Hasselblad"]],sd:"Флагманский складной квадрокоптер с тройной системой камер 28 / 70 / 168 мм.",cf:1},
+        {id:42,n:"DJI Mavic 3 Pro",c:"DJI Mavic",cs:"dji-mavic",p:230000,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/09/ks-seo-dji-mavic-3-pro-body-dark-v1-lossless.webp"],sp:[["Полёт","до 43 мин"],["Оптика","Hasselblad"]],sd:"Складной квадрокоптер с тремя камерами 24, 70 и 166 мм для съёмки и наблюдения.",cf:1},
+        {id:366,n:"DJI Mavic 4 Pro 512GB Creator Combo",c:"DJI Mavic",cs:"dji-mavic",p:387200,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/08/dji-mavic-4-pro-512gb-creator-combo-main-v2.webp"],sp:[["Полёт","до 51 мин"],["Оптика","Hasselblad"]],sd:"Профессиональный комплект с памятью 512 ГБ и пультом DJI RC Pro 2.",cf:1},
+        {id:40,n:"DJI Mavic 3T",c:"DJI Mavic",cs:"dji-mavic",p:410000,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/09/ks-seo-dji-mavic-3t-body-dark-v1-lossless.webp"],sp:[["Полёт","до 45 мин"],["Тепловизор","640×512"]],sd:"Компактный промышленный квадрокоптер с камерой 48 Мп, зумом и тепловизором.",cf:1},
+        {id:32,n:"DJI Matrice 4T",c:"DJI Mavic",cs:"dji-mavic",p:415000,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/08/dji-matrice-4t-body-dark-v1.png"],sp:[["Полёт","до 49 мин"],["Тепловизор","640×512"]],sd:"Промышленный БПЛА с многокамерным блоком, лазерным дальномером и тепловизором.",cf:1},
+        {id:1643,n:"DJI Matrice 5T",c:"DJI Mavic",cs:"dji-mavic",p:610400,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/11/DJI-Matrice-5T-%E2%80%94-%D0%BD%D0%BE%D0%B2%D0%B8%D0%BD%D0%BA%D0%B0-2026.webp"],sp:[["Полёт","до 59 мин"],["Тепловизор","1280×1024"]],sd:"Новый флагман DJI Enterprise с дальномером до 3000 м и тепловизором 1280×1024.",cf:0},
+        {id:1515,n:"DJI Matrice 400 RTK Combo",c:"DJI Mavic",cs:"dji-mavic",p:1290000,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/11/01-dji-matrice-400-main.webp"],sp:[["Полёт","до 59 мин"],["Защита","IP55"]],sd:"Тяжёлая промышленная платформа для сменных подвесов Zenmuse H30T / L2 / L3.",cf:0},
+        {id:1559,n:"DJI Zenmuse H30",c:"DJI Matrice",cs:"dji-matrice",p:650000,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/11/01-dji-zenmuse-h30-main.webp"],sp:[["Дальность","до 3 км"],["Оптика","40 Мп"]],sd:"Многосенсорный подвес с 34x оптическим зумом и лазерным дальномером для Matrice 400.",cf:0},
+        {id:1477,n:"Детектор дронов «ГОРН 3.0»",c:"Детекторы БПЛА",cs:"detectors",p:84500,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/10/exec-c9066eef-8e7b-40ed-a953-2ff08ccc5036.png"],sp:[["Диапазон","300–13400 МГц"],["Дальность","до 5 км"]],sd:"Портативный всенаправленный RF-детектор БПЛА DJI, Autel и FPV с журналом событий.",cf:1},
+        {id:335,n:"Детектор дронов «Булат» V4",c:"Детекторы БПЛА",cs:"detectors",p:95652,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/08/bulat-v4-dark-final.webp"],sp:[["Диапазон","300–7200 МГц"],["Дальность","до 1,5 км"]],sd:"Компактный пассивный обнаружитель радиосигналов БПЛА с 3 сменными АКБ.",cf:0},
+        {id:560,n:"РЭБ «Ромашка 8 Плюс» — 8 каналов, 400 Вт",c:"Комплексы РЭБ",cs:"reb",p:191304,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/09/reb-romashka-8-plus-obshchiy-vid-dark.jpg"],sp:[["Мощность","400 Вт"],["Каналы","8"]],sd:"Автомобильный 8-канальный комплекс подавления FPV-дронов общей мощностью 400 Вт.",cf:0},
+        {id:1697,n:"Перехватчики дронов Кулак Силы 5",c:"Перехватчики",cs:"interceptors",p:109990,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/11/%D0%9A%D1%83%D0%BB%D0%B0%D0%BA-%D0%A1%D0%B8%D0%BB%D1%8B-5-%E2%80%94-%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BA%D1%82%D0%BD%D1%8B%D0%B9-5-%D0%B4%D1%8E%D0%B9%D0%BC%D0%BE%D0%B2%D1%8B%D0%B9-%D0%B4%D1%80%D0%BE%D0%BD-%D0%BF%D0%B5%D1%80%D0%B5%D1%85%D0%B2%D0%B0%D1%82%D1%87%D0%B8%D0%BA.webp"],sp:[["Скорость","до 350 км/ч"],["Формат","5 дюймов"]],sd:"Компактный 5-дюймовый скоростной дрон-перехватчик в базовой или AI-конфигурации.",cf:1},
+        {id:194,n:"Перехватчики дронов СТРЭКС-5 — только дрон",c:"Перехватчики",cs:"interceptors",p:190000,st:1,im:["https://kulaksily.ru/wp-content/uploads/2026/08/%D0%A1%D0%A2%D0%A0%D0%AD%D0%9A%D0%A1-%D1%82%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE-%D0%B4%D1%80%D0%BE%D0%BD-FINAL.png"],sp:[["Полёт","до 10 мин"],["Скорость","до 400 км/ч"]],sd:"Скоростной аппарат СТРЭКС-5 без пульта и зарядного оборудования.",cf:1}
+      ],
+      posts: [
+        {id:268,url:"https://t.me/mavic_opt/268",vw:"97",tx:"Перехватчики дронов, в ассортименте\nhttps://kulaksily.ru\n@keemersenn",ph:["https://cdn4.telesco.pe/file/QKzMjiO_djImwRPBOYWrXiJiEl-p_iOhzOQ9NzHvyJHA4DKgKJ3Epl_SrLtI3XfToxksPj3X1k2-WORtU5JInyPYWUzBBk92koKCSdr3FJ_rCi6IWOt-ic1aD1rE6w49XYKeVM2XL1p_unGuDDorep7LDT-q9GWLacu4QGsPGXYITIwCwdf7JSH3sqDQ2uvghJlZSod6TIGfZt-6uhroIeL3itDg85qJ7AoSFNNXF6xdCDo5Kja_jiCoFVama0a2nlzti49D8peg5URO_NaTLcwA_r_n_S9s1P8HbToNsKxYe3eNjvmqB5U7OQFFQzltz5VQqDZH7s7UQw9WKiBoOA.jpg"],hv:0,ep:0,mm:["СТРЭКС-5"]},
+        {id:265,url:"https://t.me/mavic_opt/265",vw:"201",tx:"Отгрузки продолжаются! Matrice 4t в наличии! По ценам и наличию пишите - @keemersenn",ph:["https://cdn4.telesco.pe/file/rbFN_lBdfu5pNTtSuxwQqbHURUkB-dv28MdxL56K2L2dPAzit-d0QSuEnNBW8Rap80T3yRzipcdMyCuRXIOKjvFEy5dSeNAmQ7UuPaqrkpDUP7n5_3Ndgq65ange7XFUeUkmXEst2BqK_va_dje-PWrCiU45cMCoFoBapGd1zGxK8K3jtVKdEFb62OdbX23TXZKY1GLVyI4plv6lPjtw7a2RU5nBx0HO1QMtU_ZjxsG_KO_4PvclkO0gyuK9lJcXd_SP0FXZJBMbNA8HHnUumFzQmG2J5whII6iLFYLA5zoSeNYfz5mkO3BEu1ph9yqnUuKiYyqzPnHBjQeJDXK9Tw"],hv:1,ep:0,mm:["Matrice 4T"]},
+        {id:263,url:"https://t.me/mavic_opt/263",vw:"331",tx:"Друзья! У нас появилась новинка, Детектор дронов «Горн 3.0»\nДиапазон частот от 300 до 13.400 МГц",ph:["https://cdn4.telesco.pe/file/hQ5UzeoeXyViaCss5UrQQlUxMCbM_RJJPQJlzhVzsdLni0lJhpZFDdMuUmwic3CQCbwUnkDz9x0ANUwC0PIzFarFTTccyaqy-PrA6SIe62V8EmiJCwDASnJwJbhJDjmxykhY5b9IpdjxbYDiIjkeCLD6IYrL8DuP-MCk3_7kbaGTkDt9Tzdla5H1mD0HeSlZLrjJTMdVmsSaHYeabHaLAOIbQU1m9fWz0M_BLx8dHAZEc2gtSUinlQUWNOTEKjEjJe_tpADdGTrMmzOe-BdWyFS-DdCBNBOkJ9_GdQKmC1gI1fpkowHeqyd2JfrSB4DdtAYHErNFq3ohtD_Mxko14w.jpg"],hv:0,ep:0,mm:["ГОРН 3.0"]}
+      ]
+    };
+
+    function expandProduct(r){return{id:r.id,name:r.n,category:r.c,categorySlug:r.cs,price:r.p,inStock:Boolean(r.st),images:r.im||[],specs:(r.sp||[]).map(function(x){return{label:x[0],value:x[1]};}),shortDescription:r.sd||'',fullDescription:r.fd||r.sd||'',isChannelFeatured:Boolean(r.cf)};}
+    function expandPost(r){return{id:r.id,url:r.url,views:r.vw,text:r.tx,photos:r.ph||[],hasVideo:Boolean(r.hv),extractedPrice:r.ep||null,matchedModels:r.mm||[]};}
+    function getTg(){return window.Telegram&&window.Telegram.WebApp;}
+    function haptic(k){try{var h=getTg()&&getTg().HapticFeedback;if(!h)return;k==='sel'?h.selectionChanged():k==='ok'?h.notificationOccurred('success'):h.impactOccurred('light');}catch(e){}}
+
+    (function(){
+      var tg=getTg(),mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
+      function apply(){var dark=tg&&tg.colorScheme?tg.colorScheme==='dark':(mq?mq.matches:true);document.documentElement.classList.toggle('dark',Boolean(dark));document.documentElement.style.colorScheme=dark?'dark':'light';try{if(tg){tg.setHeaderColor(dark?'#0b0e0b':'#efede6');tg.setBackgroundColor(dark?'#0b0e0b':'#efede6');}}catch(e){}}
+      try{tg&&tg.ready();tg&&tg.expand();}catch(e){}
+      apply();tg&&tg.onEvent&&tg.onEvent('themeChanged',apply);mq&&mq.addEventListener&&mq.addEventListener('change',apply);
+    })();
+
+    function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+    function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+    var state={
+      tab:'catalog',cat:'Все',mission:'all',deals:false,sort:'featured',query:'',limit:24,postFilter:'all',
+      products:lsGet('mo_html_prods_v4',EMBED_SEED.products.map(expandProduct)),
+      posts:lsGet('mo_html_posts_v4',EMBED_SEED.posts.map(expandPost)),
+      cart:lsGet('mo_html_cart_v3',[]),favs:lsGet('mo_html_favs_v3',[]),cmp:lsGet('mo_html_cmp_v3',[]),recent:lsGet('mo_html_recent_v3',[]),
+      lastOrder:null,mediaBase:(location.protocol==='http:'||location.protocol==='https:')?'':SHARED_ORIGIN
+    };
+
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function fmtRub(n){return Number(n||0).toLocaleString('ru-RU')+' ₽';}
+    function unwrapMediaUrl(u){if(!u)return '';var m=String(u).match(/\/api\/media\?url=([^&]+)/);if(m&&m[1]){try{var d=decodeURIComponent(m[1]);return /[^\x00-\x7F]/.test(d)?encodeURI(d):d;}catch(e){return u;}}return /[^\x00-\x7F]/.test(u)?encodeURI(u):u;}
+    function resolveMedia(u){if(!u)return '';if(u.indexOf('/api/media')===0)return (location.protocol==='http:'||location.protocol==='https:')?((state.mediaBase||'')+u):unwrapMediaUrl(u);return /[^\x00-\x7F]/.test(u)?encodeURI(u):u;}
+    function imgFallback(el){
+      var s=Number(el.getAttribute('data-step')||'0'),o=el.getAttribute('data-orig')||el.src;
+      if(!el.getAttribute('data-orig'))el.setAttribute('data-orig',o);
+      var a=el.getAttribute('data-alt-src')||'',d=unwrapMediaUrl(o);
+      if(s===0&&o&&o.indexOf('/api/media')!==-1&&d&&d!==el.src){el.setAttribute('data-step','1');el.src=d;return;}
+      if(s<=1&&d&&o.indexOf('/api/media')===-1&&(location.protocol==='http:'||location.protocol==='https:')){el.setAttribute('data-step','2');el.src=(state.mediaBase||'')+'/api/media?url='+encodeURIComponent(d);return;}
+      if(s<=2&&a&&a!==el.src){el.setAttribute('data-step','3');el.src=resolveMedia(a);return;}
+      if(s<=3&&d&&d.indexOf('http')===0){var px=SHARED_ORIGIN+'/api/media?url='+encodeURIComponent(d);if(px!==el.src){el.setAttribute('data-step','4');el.src=px;return;}}
+      el.style.display='none';
+    }
+
+    if(EMBED_SEED.av)document.getElementById('brandAvatar').innerHTML='<img referrerpolicy="no-referrer" src="'+esc(EMBED_SEED.av)+'" alt="К" onerror="imgFallback(this)"/>';
+
+    function matchesMission(p,m){
+      if(m==='all')return true;
+      var h=(p.name+' '+p.shortDescription+' '+(p.specs||[]).map(function(s){return s.label+' '+s.value;}).join(' ')).toLowerCase();
+      if(m==='thermal')return /тепловизор|3t\b|4t\b|5t\b|30t\b|h30t|ноч/i.test(h);
+      if(m==='recon')return ((p.categorySlug==='dji-mavic'||p.categorySlug==='dji-matrice')&&!/тепловизор/i.test(h))||/4\s*pro|3\s*pro|classic|4e\b|400\s*rtk/i.test(h);
+      if(m==='ew')return p.categorySlug==='detectors'||p.categorySlug==='reb'||p.categorySlug==='radar';
+      return p.categorySlug==='interceptors'||p.categorySlug==='power';
+    }
+    function getVariants(p){
+      if(/mavic|matrice/i.test(p.name))return [{id:'full',label:'Полный комплект',note:'Дрон, пульт, АКБ, ЗУ, кейс',priceDelta:0},{id:'tushka',label:'Тушка (без АКБ и пульта)',note:'Только квадрокоптер для резерва',priceDelta:-Math.round((p.price*.22)/1000)*1000},{id:'plus',label:'Комплект + 2 доп. АКБ',note:'Расширенный набор питания',priceDelta:Math.round((p.price*.14)/1000)*1000}];
+      if(p.categorySlug==='reb')return [{id:'std',label:'Базовая комплектация',note:'Блок подавления, антенны, кабель',priceDelta:0},{id:'pro',label:'С креплениями и выносом',note:'Кронштейн/магниты + выносной пульт',priceDelta:18000}];
+      return [{id:'std',label:'Заводская комплектация',note:'Полный комплект с проверкой',priceDelta:0}];
+    }
+    function getAddons(p){
+      if(p.categorySlug==='dji-mavic'||p.categorySlug==='dji-matrice')return [{id:'bat',label:'Дополнительная оригинальная АКБ',delta:14500},{id:'case',label:'Противоударный кейс',delta:9500},{id:'prep',label:'Предпродажная проверка и подготовка',delta:0}];
+      if(p.categorySlug==='reb'||p.categorySlug==='detectors')return [{id:'pwr',label:'Кабель бортового питания 12/24В + вынос',delta:7500},{id:'ant',label:'Запасная выносная антенна',delta:11000}];
+      return [{id:'chk',label:'Проверка перед отгрузкой',delta:0}];
+    }
+
+    async function autoSync(){
+      var eps=[];if(location.protocol==='http:'||location.protocol==='https:')eps.push({u:'/api/store',b:''});
+      eps.push({u:SHARED_ORIGIN+'/api/store',b:SHARED_ORIGIN});
+      for(var i=0;i<eps.length;i++){try{
+        var r=await fetch(eps[i].u);if(!r.ok)continue;var d=await r.json();
+        if(Array.isArray(d.products)&&d.products.length){
+          state.mediaBase=eps[i].b;state.products=d.products;
+          if(Array.isArray(d.posts)&&d.posts.length)state.posts=d.posts;
+          lsSet('mo_html_prods_v4',state.products.slice(0,87));lsSet('mo_html_posts_v4',state.posts.slice(0,20));
+          renderCatalog();if(state.tab==='channel')renderChannel();return;
+        }
+      }catch(e){}}
+    }
+
+    function filteredList(){
+      var q=state.query.trim().toLowerCase();
+      var list=state.products.filter(function(p){
+        if(state.cat!=='Все'&&p.category!==state.cat)return false;
+        if(!matchesMission(p,state.mission))return false;
+        if(state.deals&&!p.onSale&&!p.isChannelFeatured)return false;
+        if(state.sort==='in-stock'&&!p.inStock)return false;
+        if(q&&(p.name+' '+p.category+' '+(p.shortDescription||'')).toLowerCase().indexOf(q)===-1)return false;
+        return true;
+      });
+      if(state.sort==='price-asc')list=list.slice().sort(function(a,b){return a.price-b.price;});
+      else if(state.sort==='price-desc')list=list.slice().sort(function(a,b){return b.price-a.price;});
+      return list;
+    }
+
+    function updateBadges(){
+      var u=state.cart.reduce(function(s,i){return s+i.qty;},0),c=state.cmp.length;
+      document.getElementById('dcartCnt').textContent='('+u+')';document.getElementById('dcmpCnt').textContent='('+c+')';
+      var m1=document.getElementById('mcartBadge'),m2=document.getElementById('mcmpBadge');
+      m1.textContent=u;m1.classList.toggle('hidden',u===0);m2.textContent=c;m2.classList.toggle('hidden',c===0);
+    }
+
+    var toastT=null;
+    function showToast(n){if(state.tab==='cart')return;var e=document.getElementById('cartToast');document.getElementById('cartToastTxt').textContent='Добавлено: '+n;e.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(hideToast,2200);}
+    function hideToast(){document.getElementById('cartToast').classList.add('hidden');}
+    function toggleDeals(){haptic('sel');state.deals=!state.deals;document.getElementById('dealsBtn').classList.toggle('active',state.deals);state.limit=24;renderCatalog();}
+
+    function renderRecent(){
+      var w=document.getElementById('recentWrap'),r=document.getElementById('recentRail');
+      if(!state.recent.length||state.query.trim()){w.classList.add('hidden');return;}
+      var items=state.recent.map(function(id){return state.products.find(function(x){return x.id===id;});}).filter(Boolean).slice(0,8);
+      if(!items.length){w.classList.add('hidden');return;}
+      w.classList.remove('hidden');
+      r.innerHTML=items.map(function(p){
+        var im=resolveMedia((p.images&&p.images[0])||'');
+        return '<button class="recent-card" type="button" onclick="openSheet('+p.id+')"><div class="recent-thumb">'+(im?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(im)+'" alt="" onerror="imgFallback(this)"/>':'')+'</div><div style="min-width:0"><div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.name)+'</div><div class="mono" style="font-size:11.5px;font-weight:700;color:var(--brass)">'+fmtRub(p.price)+'</div></div></button>';
+      }).join('');
+    }
+
+    function renderCatalog(){
+      var ms=[['all','Все задачи'],['thermal','Ночная и тепловизор'],['recon','Разведка и картография'],['ew','Детекторы и РЭБ'],['support','Перехват и питание']];
+      document.getElementById('missionTabs').innerHTML=ms.map(function(m){return '<button class="mission-btn '+(m[0]===state.mission?'active':'')+'" data-mission="'+m[0]+'">'+m[1]+'</button>';}).join('');
+      var cats=['Все'];state.products.forEach(function(p){if(cats.indexOf(p.category)===-1)cats.push(p.category);});
+      document.getElementById('catTabs').innerHTML=cats.map(function(c){return '<button class="tab '+(c===state.cat?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';}).join('');
+      renderRecent();
+      var list=filteredList(),slice=list.slice(0,state.limit),g=document.getElementById('productGrid');
+      g.innerHTML=!slice.length?'<div class="panel" style="grid-column:1/-1;text-align:center">По запросу ничего не найдено</div>':slice.map(function(p){
+        var im=resolveMedia((p.images&&p.images[0])||''),alt=(p.images&&p.images[1])||'';
+        var fav=state.favs.indexOf(p.id)!==-1,cmp=state.cmp.indexOf(p.id)!==-1;
+        var q=state.cart.filter(function(i){return i.productId===p.id;}).reduce(function(s,i){return s+i.qty;},0);
+        var sp=(p.specs||[]).slice(0,2).map(function(s){return s.label+': '+s.value;}).join(' · ');
+        return '<article class="card"><div class="card-media" data-open="'+p.id+'"><svg class="fallback-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>'+(im?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(im)+'" data-alt-src="'+esc(alt)+'" alt="'+esc(p.name)+'" onerror="imgFallback(this)"/>':'')+'<div class="card-tools"><button class="mini-icon '+(cmp?'active-cmp':'')+'" type="button" data-cmp="'+p.id+'">⇄</button><button class="mini-icon '+(fav?'active-fav':'')+'" type="button" data-fav="'+p.id+'">♥</button></div></div><div class="card-body"><div><div class="meta">'+esc(p.category)+' · <span class="'+(p.inStock?'stock-ok':'')+'">'+(p.inStock?'В наличии':'Под заказ')+'</span></div><div class="title" data-open="'+p.id+'">'+esc(p.name)+'</div>'+(sp?'<div class="spec-line mono">'+esc(sp)+'</div>':'')+'</div><div class="card-foot"><div class="price mono">'+fmtRub(p.price)+'</div><button class="add-btn '+(q?'in-cart':'')+'" type="button" data-add="'+p.id+'">'+(q?'+ '+q:'В заказ')+'</button></div></div></article>';
+      }).join('');
+      document.getElementById('loadMoreWrap').innerHTML=state.limit<list.length?'<button class="btn btn-ghost" type="button" id="moreBtn">Показать ещё ('+(list.length-state.limit)+')</button>':'';
+      updateBadges();
+    }
+
+    document.getElementById('missionTabs').addEventListener('click',function(e){var b=e.target.closest('[data-mission]');if(!b)return;haptic('sel');state.mission=b.getAttribute('data-mission');state.limit=24;renderCatalog();});
+    document.getElementById('catTabs').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(!b)return;haptic('sel');state.cat=b.getAttribute('data-cat');state.limit=24;renderCatalog();});
+    document.getElementById('productGrid').addEventListener('click',function(e){
+      var t=e.target,cb=t.closest('[data-cmp]'),fb=t.closest('[data-fav]'),ab=t.closest('[data-add]'),ob=t.closest('[data-open]');
+      if(cb){haptic('sel');var id=Number(cb.getAttribute('data-cmp')),i=state.cmp.indexOf(id);if(i!==-1)state.cmp.splice(i,1);else{if(state.cmp.length>=3)state.cmp.shift();state.cmp.push(id);}lsSet('mo_html_cmp_v3',state.cmp);cb.classList.toggle('active-cmp',state.cmp.indexOf(id)!==-1);updateBadges();return;}
+      if(fb){haptic('sel');var fid=Number(fb.getAttribute('data-fav')),fi=state.favs.indexOf(fid);if(fi!==-1)state.favs.splice(fi,1);else state.favs.push(fid);lsSet('mo_html_favs_v3',state.favs);fb.classList.toggle('active-fav',state.favs.indexOf(fid)!==-1);return;}
+      if(ab){haptic('ok');var aid=Number(ab.getAttribute('data-add')),pr=state.products.find(function(x){return x.id===aid;});if(!pr)return;addToCart(pr,getVariants(pr)[0],1);var q=state.cart.filter(function(i){return i.productId===aid;}).reduce(function(s,i){return s+i.qty;},0);ab.classList.add('in-cart');ab.textContent='+ '+q;return;}
+      if(ob){haptic('light');openSheet(Number(ob.getAttribute('data-open')));}
+    });
+    document.getElementById('loadMoreWrap').addEventListener('click',function(e){if(e.target&&e.target.id==='moreBtn'){state.limit+=24;renderCatalog();}});
+
+    var lbState={images:[],idx:0,title:''};
+    function openLightbox(imgs,idx,t){if(!imgs||!imgs.length)return;lbState={images:imgs.map(resolveMedia),idx:idx||0,title:t||''};renderLightbox();document.getElementById('lightboxBg').classList.add('open');}
+    function closeLightbox(){document.getElementById('lightboxBg').classList.remove('open');}
+    function stepLightbox(d){if(lbState.images.length<2)return;lbState.idx=(lbState.idx+d+lbState.images.length)%lbState.images.length;haptic('sel');renderLightbox();}
+    function renderLightbox(){document.getElementById('lbTitle').textContent=lbState.title;document.getElementById('lbCounter').textContent=lbState.images.length>1?((lbState.idx+1)+' / '+lbState.images.length):'';document.getElementById('lbImg').src=lbState.images[lbState.idx];document.getElementById('lbPrev').classList.toggle('hidden',lbState.images.length<2);document.getElementById('lbNext').classList.toggle('hidden',lbState.images.length<2);}
+
+    var modalState={product:null,variantIdx:0,addons:[],photoIdx:0,qty:1};
+    function openFirstFlagship(){var p=state.products.find(function(x){return /matrice\s*4t|mavic\s*4/i.test(x.name);})||state.products[0];if(p)openSheet(p.id);}
+    function openSheet(id){var p=state.products.find(function(x){return x.id===id;});if(!p)return;state.recent=[id].concat(state.recent.filter(function(x){return x!==id;})).slice(0,10);lsSet('mo_html_recent_v3',state.recent);modalState={product:p,variantIdx:0,addons:[],photoIdx:0,qty:1};renderSheet();document.getElementById('sheetBg').classList.add('open');if(state.tab==='catalog')renderRecent();}
+    function closeSheet(){document.getElementById('sheetBg').classList.remove('open');}
+    function toggleModalAddon(id){haptic('sel');var i=modalState.addons.indexOf(id);if(i===-1)modalState.addons.push(id);else modalState.addons.splice(i,1);renderSheet();}
+    function shareModalSpec(){var p=modalState.product,txt=p.name+' — '+fmtRub(p.price)+'\n'+(p.specs||[]).map(function(s){return s.label+': '+s.value;}).join(' · ')+'\nКанал @mavic_opt · @keemersenn';navigator.clipboard&&navigator.clipboard.writeText(txt);haptic('ok');showToast('ТТХ скопированы');}
+    function renderSheet(){
+      var p=modalState.product,vars=getVariants(p),addons=getAddons(p),v=vars[modalState.variantIdx]||vars[0];
+      var adD=addons.filter(function(a){return modalState.addons.indexOf(a.id)!==-1;}).reduce(function(s,a){return s+a.delta;},0);
+      var base=Math.max(1000,p.price+(v.priceDelta||0)+adD),disc=modalState.qty>=10?10:modalState.qty>=5?6:modalState.qty>=3?3:0,unit=Math.round(base*(1-disc/100)),total=unit*modalState.qty;
+      var imgs=p.images&&p.images.length?p.images:[''],act=resolveMedia(imgs[modalState.photoIdx]||imgs[0]||'');
+      document.getElementById('sheetContent').innerHTML='<div class="sheet-head"><span class="meta">'+esc(p.category)+' · <b class="stock-ok">'+(p.inStock?'В наличии':'Под заказ')+'</b></span><div style="display:flex;gap:6px"><button class="icon-btn" style="height:36px;width:36px" type="button" onclick="shareModalSpec()">↗</button><button class="icon-btn" style="height:36px;width:36px" type="button" onclick="closeSheet()">✕</button></div></div><div class="sheet-body"><div class="gallery-main" onclick="if(modalState.product.images.length)openLightbox(modalState.product.images,modalState.photoIdx,modalState.product.name)">'+(act?'<img referrerpolicy="no-referrer" src="'+esc(act)+'" data-alt-src="'+esc(imgs[1]||'')+'" alt="'+esc(p.name)+'" onerror="imgFallback(this)"/>':'')+'</div>'+(imgs.length>1?'<div class="gallery-thumbs">'+imgs.map(function(im,i){return '<button type="button" class="gthumb '+(i===modalState.photoIdx?'active':'')+'" onclick="modalState.photoIdx='+i+';haptic(\'sel\');renderSheet()"><img referrerpolicy="no-referrer" src="'+esc(resolveMedia(im))+'" alt="" onerror="imgFallback(this)"/></button>';}).join('')+'</div>':'')+'<h2 class="display" style="margin:0;font-size:19px">'+esc(p.name)+'</h2><div style="margin:8px 0 12px;display:flex;align-items:baseline;gap:10px"><span class="mono" style="font-size:21px;font-weight:700">'+fmtRub(unit)+'</span>'+(disc?'<span class="mono" style="font-size:13px;color:var(--muted);text-decoration:line-through">'+fmtRub(base)+'</span><span style="font-size:12px;color:var(--ok);font-weight:700">Опт −'+disc+'%</span>':'')+'</div><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Комплектация</div>'+vars.map(function(vr,i){return '<button class="variant-btn '+(i===modalState.variantIdx?'active':'')+'" type="button" onclick="modalState.variantIdx='+i+';haptic(\'sel\');renderSheet()"><div><b>'+esc(vr.label)+'</b><div class="meta">'+esc(vr.note)+'</div></div><b class="mono">'+fmtRub(Math.max(1000,p.price+(vr.priceDelta||0)))+'</b></button>';}).join('')+'<div style="font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 6px">Дополнительно к сборке</div>'+addons.map(function(ad){var a=modalState.addons.indexOf(ad.id)!==-1;return '<button class="variant-btn '+(a?'active':'')+'" type="button" onclick="toggleModalAddon(\''+ad.id+'\')"><span>'+(a?'☑ ':'☐ ')+esc(ad.label)+'</span><b class="mono">'+(ad.delta>0?'+'+fmtRub(ad.delta):'Включено')+'</b></button>';}).join('')+'<div style="font-size:12px;font-weight:700;color:var(--muted);margin-top:10px">Оптовый расчёт партии</div><div class="tier-grid">'+[1,3,5,10].map(function(q){var lbl=q===1?'1 шт · Розница':q===3?'3+ шт · −3%':q===5?'5+ шт · −6%':'10+ шт · −10%',ok=(q===1&&modalState.qty<3)||(q===3&&modalState.qty>=3&&modalState.qty<5)||(q===5&&modalState.qty>=5&&modalState.qty<10)||(q===10&&modalState.qty>=10);return '<button class="tab '+(ok?'active':'')+'" type="button" onclick="modalState.qty='+q+';haptic(\'sel\');renderSheet()">'+lbl+'</button>';}).join('')+'</div>'+(p.specs&&p.specs.length?'<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px">'+p.specs.map(function(s){return '<div class="panel" style="margin:0;padding:8px 10px"><div class="meta">'+esc(s.label)+'</div><div class="mono" style="font-weight:700;font-size:13px">'+esc(s.value)+'</div></div>';}).join('')+'</div>':'')+'<p style="font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 12px">'+esc(p.fullDescription||p.shortDescription||'')+'</p><a class="btn btn-ghost" style="width:100%" href="https://t.me/keemersenn?text='+encodeURIComponent('Здравствуйте! Интересует '+p.name+' ('+v.label+'), '+modalState.qty+' шт.')+'" target="_blank" rel="noopener">Уточнить наличие у @keemersenn</a></div><div class="sheet-foot"><div class="stepper"><button type="button" onclick="modalState.qty=Math.max(1,modalState.qty-1);renderSheet()">−</button><span class="mono">'+modalState.qty+'</span><button type="button" onclick="modalState.qty=Math.min(200,modalState.qty+1);renderSheet()">+</button></div><button class="btn" style="flex:1;height:42px" type="button" onclick="confirmSheetAdd()">В заказ · <span class="mono">'+fmtRub(total)+'</span></button></div>';
+    }
+    function confirmSheetAdd(){var p=modalState.product,v=getVariants(p)[modalState.variantIdx]||getVariants(p)[0],ads=getAddons(p).filter(function(a){return modalState.addons.indexOf(a.id)!==-1;}),ad=ads.reduce(function(s,a){return s+a.delta;},0);addToCart(p,{id:ads.length?v.id+':'+ads.map(function(a){return a.id;}).join('+'):v.id,label:ads.length?v.label+' + '+ads.map(function(a){return a.label;}).join(', '):v.label,priceDelta:(v.priceDelta||0)+ad},modalState.qty);haptic('ok');closeSheet();renderCatalog();}
+    function addToCart(p,v,q){var k=p.id+':'+v.id,u=Math.max(1000,p.price+(v.priceDelta||0)),ex=state.cart.find(function(i){return i.key===k;});if(ex)ex.qty+=q;else state.cart.push({key:k,productId:p.id,name:p.name,variantLabel:v.label,unitPrice:u,qty:q});lsSet('mo_html_cart_v3',state.cart);updateBadges();showToast(p.name);}
+
+    function setPostFilter(f){haptic('sel');state.postFilter=f;document.getElementById('pfAll').classList.toggle('active',f==='all');document.getElementById('pfMedia').classList.toggle('active',f==='media');renderChannel();}
+    function renderChannel(){
+      var ps=state.postFilter==='media'?state.posts.filter(function(p){return p.photos&&p.photos.length;}):state.posts;
+      document.getElementById('postsGrid').innerHTML=ps.map(function(post){
+        var im=resolveMedia((post.photos&&post.photos[0])||''),m=null;
+        if(post.matchedModels&&post.matchedModels.length)m=state.products.find(function(pr){return post.matchedModels.some(function(mm){return pr.name.toLowerCase().indexOf(mm.toLowerCase())!==-1;});});
+        return '<article class="panel" style="margin:0;display:flex;flex-direction:column;justify-content:space-between"><div>'+(im?'<div class="post-img-box" data-lb-pid="'+post.id+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(im)+'" alt="Пост #'+post.id+'" onerror="imgFallback(this)"/></div>':'')+'<div class="meta mono" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>#'+post.id+'</span><span>'+(post.hasVideo?'Видео · ':'')+esc(post.views||'')+' просмотров</span></div><p style="margin:0 0 12px;font-size:13px;line-height:1.5;white-space:pre-line">'+esc(post.text)+'</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between">'+(m?'<button class="btn" style="height:36px;font-size:12px" type="button" onclick="openSheet('+m.id+')">'+esc(m.name)+' · '+fmtRub(m.price)+'</button>':'<span></span>')+'<a class="btn btn-ghost" style="height:36px;font-size:12px" href="'+esc(post.url)+'" target="_blank" rel="noopener">В Telegram</a></div></article>';
+      }).join('');
+    }
+    document.getElementById('postsGrid').addEventListener('click',function(e){var b=e.target.closest('[data-lb-pid]');if(!b)return;var pt=state.posts.find(function(x){return x.id===Number(b.getAttribute('data-lb-pid'));});if(pt&&pt.photos&&pt.photos.length)openLightbox(pt.photos,0,'Пост #'+pt.id+' · @mavic_opt');});
+
+    function clearCompare(){haptic('sel');state.cmp=[];lsSet('mo_html_cmp_v3',[]);updateBadges();renderCompare();renderCatalog();}
+    function copyComparison(){var it=state.products.filter(function(p){return state.cmp.indexOf(p.id)!==-1;}).slice(0,3);if(!it.length)return;navigator.clipboard&&navigator.clipboard.writeText('Сравнение · @mavic_opt\n'+it.map(function(p){return '• '+p.name+' — '+fmtRub(p.price);}).join('\n')+'\nМенеджер: @keemersenn');haptic('ok');showToast('Сравнение скопировано');}
+    function renderCompare(){
+      var it=state.products.filter(function(p){return state.cmp.indexOf(p.id)!==-1;}).slice(0,3),el=document.getElementById('compareBody');
+      if(!it.length)el.innerHTML='<div class="meta">Нажмите ⇄ на карточках витрины, чтобы сравнить характеристики.</div>';
+      else{
+        var minP=it.length>1?Math.min.apply(null,it.map(function(x){return x.price;})):null,ks=[];
+        it.forEach(function(p){(p.specs||[]).forEach(function(s){if(ks.indexOf(s.label)===-1)ks.push(s.label);});});
+        el.innerHTML='<table><thead><tr><th>Модель</th>'+it.map(function(p){return '<th>'+esc(p.name)+' <button class="mini-icon" style="display:inline-grid;width:24px;height:24px" onclick="state.cmp=state.cmp.filter(function(x){return x!=='+p.id+'});lsSet(\'mo_html_cmp_v3\',state.cmp);renderCompare();updateBadges()">✕</button></th>';}).join('')+'</tr></thead><tbody><tr><td>Цена</td>'+it.map(function(p){return '<td class="mono" style="'+(minP!==null&&p.price===minP?'color:var(--ok)':'')+'"><b>'+fmtRub(p.price)+'</b>'+(minP!==null&&p.price===minP?' · Выгоднее':'')+'</td>';}).join('')+'</tr>'+ks.map(function(k){return '<tr><td>'+esc(k)+'</td>'+it.map(function(p){var s=(p.specs||[]).find(function(x){return x.label===k;});return '<td class="mono">'+esc(s?s.value:'—')+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+      }
+      var fv=state.products.filter(function(p){return state.favs.indexOf(p.id)!==-1;});
+      document.getElementById('favBody').innerHTML=fv.length?fv.map(function(p){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:700;font-size:13px">'+esc(p.name)+'</div><div class="mono meta">'+fmtRub(p.price)+'</div></div><button class="btn" style="height:36px" onclick="openSheet('+p.id+')">Открыть</button></div>';}).join(''):'<div class="meta">Добавляйте товары в избранное кнопкой ♥.</div>';
+    }
+
+    function renderCart(){
+      var el=document.getElementById('view-cart');
+      if(state.lastOrder){el.innerHTML='<div class="panel"><h2 class="display" style="margin:0 0 8px;color:var(--ok)">Заявка '+esc(state.lastOrder.id)+' готова</h2><pre class="mono" style="white-space:pre-wrap;font-size:12px;background:var(--surface-2);padding:12px;border-radius:8px;border:1px solid var(--border)">'+esc(state.lastOrder.text)+'</pre><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="'+esc(state.lastOrder.tgUrl)+'" target="_blank" rel="noopener">Отправить @keemersenn</a><button class="btn btn-ghost" onclick="state.lastOrder=null;setTab(\'catalog\')">В каталог</button></div></div>';return;}
+      if(!state.cart.length){el.innerHTML='<div class="panel" style="text-align:center;padding:28px"><div class="title" style="font-size:16px">Заказ пуст</div><p class="meta" style="margin:6px 0 14px">От 3 единиц действует оптовая скидка до −10%.</p><button class="btn" onclick="setTab(\'catalog\')">Перейти к витрине</button></div>';return;}
+      var u=state.cart.reduce(function(s,i){return s+i.qty;},0),sub=state.cart.reduce(function(s,i){return s+i.unitPrice*i.qty;},0),d=u>=10?10:u>=5?6:u>=3?3:0,tot=sub-Math.round(sub*d/100);
+      el.innerHTML='<div class="panel"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--brass)"><span>'+(d?'Оптовая скидка −'+d+'% активирована':'От 3 шт скидка −3% · от 10 шт −10%')+'</span><span class="mono">'+u+' шт</span></div><div class="progress-track"><div class="progress-fill" style="width:'+Math.min(100,u*10)+'%"></div></div></div><div class="panel">'+state.cart.map(function(i,x){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div style="min-width:0;flex:1"><div style="font-weight:700;font-size:13.5px">'+esc(i.name)+'</div><div class="meta">'+esc(i.variantLabel)+'</div><div class="mono" style="font-weight:700;margin-top:3px">'+fmtRub(i.unitPrice*i.qty)+'</div></div><div class="stepper" style="height:36px"><button onclick="chgCart('+x+',-1)">−</button><span class="mono">'+i.qty+'</span><button onclick="chgCart('+x+',1)">+</button></div></div>';}).join('')+'<div style="margin-top:12px;display:flex;justify-content:space-between;font-weight:700;font-size:16px"><span>Итого'+(d?' (−'+d+'%)':'')+':</span><span class="mono">'+fmtRub(tot)+'</span></div><button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="copyKP()">Скопировать КП</button></div><form class="panel" onsubmit="submitOrder(event)"><h3 class="display" style="margin:0 0 10px;font-size:16px">Оформление заказа</h3><input id="ordName" class="field" placeholder="Имя или организация" /><input id="ordContact" class="field" required placeholder="Telegram (@username) или телефон" /><select id="ordDelivery" class="field"><option>Самовывоз Москва (без предоплаты)</option><option>ТК Деловые Линии / СДЭК по РФ</option><option>Доставка по Москве и МО</option></select><select id="ordPay" class="field"><option>Оплата при получении и проверке</option><option>Безналичный расчёт по договору</option></select><textarea id="ordNote" class="field" placeholder="Комментарий"></textarea><button class="btn" style="width:100%;height:44px" type="submit">Подтвердить заказ в Telegram</button></form>';
+    }
+    function chgCart(x,d){haptic('sel');state.cart[x].qty+=d;if(state.cart[x].qty<=0)state.cart.splice(x,1);lsSet('mo_html_cart_v3',state.cart);updateBadges();renderCart();renderCatalog();}
+    function copyKP(){var u=state.cart.reduce(function(s,i){return s+i.qty;},0),sub=state.cart.reduce(function(s,i){return s+i.unitPrice*i.qty;},0),d=u>=10?10:u>=5?6:u>=3?3:0,tot=sub-Math.round(sub*d/100);navigator.clipboard&&navigator.clipboard.writeText('КП · Кулак Силы (@mavic_opt)\n'+state.cart.map(function(i,n){return (n+1)+'. '+i.name+' ('+i.variantLabel+') × '+i.qty+' = '+fmtRub(i.unitPrice*i.qty);}).join('\n')+'\nИТОГО: '+fmtRub(tot)+'\nМенеджер: @keemersenn');haptic('ok');showToast('КП скопировано');}
+    function submitOrder(e){e.preventDefault();var u=state.cart.reduce(function(s,i){return s+i.qty;},0),sub=state.cart.reduce(function(s,i){return s+i.unitPrice*i.qty;},0),d=u>=10?10:u>=5?6:u>=3?3:0,tot=sub-Math.round(sub*d/100),oid='KS-'+String(Date.now()).slice(-6);var txt='Заявка '+oid+' @mavic_opt\n'+state.cart.map(function(i){return '• '+i.name+' ('+i.variantLabel+') × '+i.qty+' = '+fmtRub(i.unitPrice*i.qty);}).join('\n')+'\nИтого: '+fmtRub(tot)+'\n'+document.getElementById('ordDelivery').value+' · '+document.getElementById('ordPay').value+'\nКонтакт: '+document.getElementById('ordContact').value;state.lastOrder={id:oid,text:txt,tgUrl:'https://t.me/keemersenn?text='+encodeURIComponent(txt)};try{getTg()&&getTg().sendData&&getTg().sendData(JSON.stringify({orderId:oid,total:tot,summaryText:txt}));}catch(err){}state.cart=[];lsSet('mo_html_cart_v3',[]);updateBadges();renderCart();renderCatalog();}
+
+    function setTab(t){state.tab=t;['catalog','channel','compare','cart'].forEach(function(k){document.getElementById('view-'+k).classList.toggle('hidden',k!==t);document.getElementById('dnav-'+k).classList.toggle('active',k===t);document.getElementById('mnav-'+k).classList.toggle('active',k===t);});if(t==='channel')renderChannel();if(t==='compare')renderCompare();if(t==='cart'){hideToast();renderCart();}window.scrollTo({top:0,behavior:'smooth'});}
+    function toggleSearch(){var w=document.getElementById('searchWrap');w.classList.toggle('hidden');if(!w.classList.contains('hidden')){if(state.tab!=='catalog')setTab('catalog');document.getElementById('searchInput').focus();}}
+    function quickVerify(v){haptic('sel');var i=document.getElementById('verifyInput');i.value=v;i.dispatchEvent(new Event('input'));}
+
+    var stT=null;
+    document.getElementById('searchInput').addEventListener('input',function(e){clearTimeout(stT);stT=setTimeout(function(){state.query=e.target.value;state.limit=24;renderCatalog();},120);});
+    document.getElementById('sortSelect').addEventListener('change',function(e){state.sort=e.target.value;renderCatalog();});
+    document.getElementById('verifyInput').addEventListener('input',function(e){
+      var v=e.target.value.trim().toLowerCase().replace(/^@/,'').replace(/^https?:\/\//,'').replace(/^t\.me\//,''),out=document.getElementById('verifyOut');
+      if(!v){out.textContent='';return;}
+      if(['mavic_opt','keemersenn','droneopt','kulaksily.ru','avito.ru/brands/zapobedy'].some(function(x){return v.indexOf(x)!==-1;}))out.innerHTML='<b style="color:var(--ok)">Официальный контакт «Кулак Силы».</b>';
+      else if(['nikita_mavic3','dji_mavic33','max.ru/control_max'].some(function(x){return v.indexOf(x)!==-1;}))out.innerHTML='<b style="color:var(--danger)">Осторожно: отмечен как мошенник в @mavic_opt!</b>';
+      else out.textContent='Не найден в официальном реестре — сверьте с @keemersenn.';
+    });
+    document.addEventListener('keydown',function(e){if(document.getElementById('lightboxBg').classList.contains('open')){if(e.key==='Escape')closeLightbox();else if(e.key==='ArrowLeft')stepLightbox(-1);else if(e.key==='ArrowRight')stepLightbox(1);}else if(e.key==='Escape'&&document.getElementById('sheetBg').classList.contains('open'))closeSheet();});
+
+    renderCatalog();
+    autoSync();
+    setInterval(autoSync,30000);
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')autoSync();});
+  </script>
+</body>
+</html>
